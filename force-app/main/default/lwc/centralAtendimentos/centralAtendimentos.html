@@ -1,0 +1,27 @@
+<template>
+
+    <lightning-card title="Central de Atendimentos">
+
+        <lightning-input
+            label="Pesquisar atendimento"
+            placeholder="Digite o assunto..."
+            value={termoPesquisa}
+            onchange={handlePesquisa}>
+        </lightning-input>
+
+        <lightning-combobox
+            label="Filtrar por Status"
+            value={statusSelecionado}
+            options={opcoesStatus}
+            onchange={handleStatus}>
+        </lightning-combobox>
+
+        <lightning-datatable
+            key-field="Id"
+            data={atendimentosFiltrados}
+            columns={colunas}>
+        </lightning-datatable>
+
+    </lightning-card>
+
+</template>

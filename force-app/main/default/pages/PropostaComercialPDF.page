@@ -1,0 +1,359 @@
+<apex:page controller="PropostaComercialPDFController" renderAs="pdf" showHeader="false" sidebar="false"
+    standardStylesheets="false" applyBodyTag="false" applyHtmlTag="false">
+
+
+    <html>
+
+
+    <head>
+        <style>
+            body {
+                font-family: sans-serif;
+                font-size: 12px;
+            }
+
+            @page {
+                size: A4;
+                margin: 35mm 15mm 25mm 15mm;
+
+                @top-center {
+                    content: element(cabecalho);
+                }
+
+                @bottom-center {
+                    content: element(rodape);
+                }
+            }
+
+            .cabecalho {
+                position: running(cabecalho);
+            }
+
+            .rodape {
+                position: running(rodape);
+                text-align: center;
+                font-size: 9px;
+            }
+
+            .pagina:before {
+                content: counter(page);
+            }
+
+            .paginas:before {
+                content: counter(pages);
+            }
+
+            .produtos {
+                width: 100%;
+                border-collapse: collapse;
+                font-size: 11px;
+                -fs-table-paginate: repeat;
+                /* repete o cabeçalho em cada página */
+            }
+
+            .produtos th,
+            .produtos td {
+                border: 1px solid #999;
+                padding: 5px;
+                text-align: left;
+            }
+
+            .produtos th {
+                background-color: #eee;
+            }
+
+            .produtos .numero {
+                width: 30px;
+                text-align: center;
+            }
+
+            .produtos tr {
+                page-break-inside: avoid;
+            }
+
+            .produtos td.sem-borda {
+                border: none;
+            }
+
+            .bloco {
+                margin-bottom: 15px;
+            }
+
+            .caixa-cliente {
+                border: 1px solid #000000;
+                margin-bottom: 15px;
+            }
+
+            .topo td {
+                padding: 10px;
+                vertical-align: middle;
+            }
+
+            .titulo {
+                font-size: 18px;
+                font-weight: bold;
+                color: #000000;
+            }
+
+            .faixa {
+                background-color: #000000;
+                color: #fff;
+                font-weight: bold;
+                padding: 6px 10px;
+            }
+
+            .info td {
+                padding: 5px 10px;
+                vertical-align: top;
+            }
+
+            .info .rotulo {
+                font-size: 10px;
+                width: 30%;
+                font-weight: bold;
+                color: #000000;
+            }
+
+            @page :first {
+                margin-top: 15mm;
+
+                @top-center {
+                    content: none;
+                }
+            }
+
+            .caixa-proposta {
+                border: 1px solid #000000;
+                margin-bottom: 18px;
+            }
+
+            .proposta-titulo {
+                background-color: #000000;
+                color: #fff;
+                font-weight: bold;
+                padding: 8px 10px;
+                font-size: 12px;
+            }
+
+            .proposta-info {
+                width: 100%;
+                border-collapse: collapse;
+            }
+
+            .proposta-info td {
+                width: 50%;
+                padding: 12px 10px;
+                vertical-align: top;
+                border-bottom: 1px solid #e5e5e5;
+            }
+
+            .proposta-info tr:last-child td {
+                border-bottom: none;
+            }
+
+            .proposta-info .rotulo {
+                display: block;
+                font-size: 9px;
+                font-weight: bold;
+                color: #000000;
+                margin-bottom: 5px;
+                text-transform: uppercase;
+            }
+
+            .proposta-info .valor {
+                font-size: 11px;
+                color: #000000;
+                font-weight: bold;
+            }
+
+            .assinaturas {
+                width: 85%;
+                margin: 60px auto 0 auto;
+                border-collapse: collapse;
+                table-layout: fixed;
+                page-break-inside: avoid;
+            }
+
+            .assinaturas td {
+                width: 50%;
+                padding: 0 20px;
+                text-align: center;
+                vertical-align: top;
+            }
+
+            .linha {
+                width: 90%;
+                margin: 0 auto;
+                border-top: 1px solid #000;
+                padding-top: 6px;
+                text-align: center;
+            }
+        </style>
+    </head>
+
+    <body>
+
+        <div class="caixa-cliente">
+            <table class="topo">
+                <tr>
+                    <td>
+                        <apex:image value="{!URLFOR($Resource.logoEmpresa)}" width="110" />
+                    </td>
+                    <td class="direita">
+                        <span class="titulo">PROPOSTA COMERCIAL</span><br />
+                        Nome: {!oportunidade.Name}<br />
+                    </td>
+                </tr>
+            </table>
+
+            <div class="faixa">Dados do cliente</div>
+
+            <table class="info">
+                <tr>
+                    <td class="rotulo">Razão Social</td>
+                    <td>{!oportunidade.Account.Name}</td>
+                </tr>
+                <tr>
+                    <td class="rotulo">CNPJ</td>
+                    <td>{!oportunidade.CNPJ__c}</td>
+                </tr>
+                <tr>
+                    <td class="rotulo">Endereço de Cobrança</td>
+                    <td>{!oportunidade.Account.BillingStreet}</td>
+                </tr>
+                <apex:repeat value="{!oportunidade.OpportunityContactRoles}" var="ocr">
+                    <apex:outputPanel rendered="{!ocr.IsPrimary}">
+                        <tr>
+                            <td class="rotulo">Contato principal</td>
+                            <td>{!ocr.Contact.Name}</td>
+                        </tr>
+                    </apex:outputPanel>
+                </apex:repeat>
+            </table>
+        </div>
+
+        <div class="caixa-proposta">
+
+            <div class="proposta-titulo">
+                Dados da proposta
+            </div>
+
+            <table class="proposta-info">
+
+                <tr>
+                    <td>
+                        <span class="rotulo">Data de emissão</span>
+                        <span class="valor">
+                            <apex:outputText value="{0,date,dd/MM/yyyy}">
+                                <apex:param value="{!TODAY()}" />
+                            </apex:outputText>
+                        </span>
+                    </td>
+
+                    <td>
+                        <span class="rotulo">Validade da proposta</span>
+                        <span class="valor">
+                            <apex:outputText value="{0,date,dd/MM/yyyy}">
+                                <apex:param value="{!TODAY() + 15}" />
+                            </apex:outputText>
+                        </span>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>
+                        <span class="rotulo">Vendedor responsável</span>
+                        <span class="valor">
+                            {!oportunidade.Owner.Name}
+                        </span>
+                    </td>
+
+                    <td>
+                        <span class="rotulo">Contato</span>
+                        <span class="valor">
+                            {!oportunidade.Owner.Email}
+                        </span>
+                    </td>
+                </tr>
+
+            </table>
+
+        </div>
+
+        <div class="tabela-itens">
+            <table class="produtos">
+                <thead>
+                    <tr>
+                        <th class="numero">Nº</th>
+                        <th>Produto</th>
+                        <th>Descrição</th>
+                        <th>Quantidade</th>
+                        <th>Preço unitário</th>
+                        <th>Subtotal</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <apex:variable var="num" value="{!1}" />
+
+                    <apex:repeat value="{!itens}" var="item">
+                        <tr>
+                            <td class="numero">{!num}</td>
+                            <td>{!item.Product2.Name}</td>
+                            <td>{!item.Description}</td>
+                            <td>{!item.Quantity}</td>
+                            <td>
+                                <apex:outputField value="{!item.UnitPrice}" />
+                            </td>
+                            <td>
+                                <apex:outputField value="{!item.TotalPrice}" />
+                            </td>
+                        </tr>
+                        <apex:variable var="num" value="{!num + 1}" />
+                    </apex:repeat>
+
+                    <tr>
+                        <td colspan="4" class="sem-borda"></td>
+                        <td><strong>Total:</strong></td>
+                        <td>
+                            <strong>
+                                <apex:outputField value="{!oportunidade.Amount}" />
+                            </strong>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="bloco">
+            <h3>Condições Comerciais</h3>
+            <p>Forma de pagamento: {!oportunidade.Forma_de_Pagamento__c}</p>
+            <p class="rotulo">Prazo de Entrega:
+                <span class="valor">
+                    <apex:outputText value="{0,date,dd/MM/yyyy}">
+                        <apex:param value="{!oportunidade.Prazo_de_Entrega__c}" />
+                    </apex:outputText>
+                </span>
+            </p>
+            <p>Observações: {!oportunidade.Observacoes__c}</p>
+        </div>
+
+        <table class="assinaturas">
+            <tr>
+                <td>
+                    <div class="linha">Cliente</div>
+                </td>
+                <td>
+                    <div class="linha">Vendedor: {!oportunidade.Owner.Name}</div>
+                </td>
+            </tr>
+        </table>
+
+        <div class="rodape">
+            Nexora Tecnologia Ltda. | CNPJ 12.345.678/0001-95 | www.nexoratech.com.br<br />
+            Página <span class="pagina"></span> de <span class="paginas"></span>
+        </div>
+
+    </body>
+
+    </html>
+</apex:page>

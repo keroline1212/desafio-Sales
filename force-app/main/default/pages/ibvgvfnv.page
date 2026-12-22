@@ -1,0 +1,205 @@
+<apex:component controller="Proposta" access="global">
+ 
+    <apex:stylesheet value="{!URLFOR($Resource.Proposta, 'proposta_style.css')}"/>
+   
+    <apex:attribute name="idCotacao" type="String" assignTo="{!idCot}" description="Id da cotação"/>
+ 
+    <div class="cabecalho">
+        <table class="tabela-padrao" cellspacing="0">
+            <tr>
+                <td rowspan="5" style="width: 5%; padding: 10px;">
+                    <apex:image value="{!URLFOR($Resource.Proposta, 'logos/fallgatter_casa_das_correntes.png')}" style="width: 200px;" rendered="{!tipo == 'CC'}"/>
+                    <apex:image value="{!URLFOR($Resource.Proposta, 'logos/fallgatter_metalmecanica.png')}" style="width: 200px;" rendered="{!tipo == 'F'}"/>
+                </td>
+                <td colspan="3" class="borda-cima borda-esquerda" style="text-transform: uppercase;"><b>{!item.enderecoNomeEmpresa}</b></td>
+                <td class="borda-cima borda-esquerda">Cond.Pgto: <b>{!item.condicaoPagamento}</b></td>
+                <td class="borda-cima borda-esquerda borda-direita">COTAÇÃO: <b>{!item.numeroCotacao}</b></td>
+            </tr>
+            <tr>
+                <td colspan="3" class="borda-esquerda">Endereço: {!item.enderecoEndereco}</td>
+                <td class="borda-esquerda">Valido Até: <b>{!item.validade}</b></td>
+                <td class="borda-esquerda borda-direita">Página: <b><span class="pagenumber"/> / <span class="pagecount"/></b></td>
+            </tr>
+            <tr>
+                <td class="borda-esquerda">Cidade: {!item.enderecoCidade}</td>
+                <td>UF: {!item.enderecoUF}</td>
+                <td>CEP: {!item.enderecoCEP}</td>
+                <td class="borda-esquerda">Frete: <b>{!item.frete} {!item.localSaida}</b></td>
+                <td class="borda-esquerda borda-direita"></td>
+            </tr>
+            <tr>
+                <td class="borda-esquerda">Fone: {!item.enderecoTelefone}</td>
+                <td>Fax: {!item.enderecoFax}</td>
+                <td></td>
+                <td class="borda-esquerda">Dt.Emissão: <b>{!item.dataEmissao}</b></td>
+                <td class="borda-esquerda borda-direita"></td>
+            </tr>
+            <tr>
+                <td class="borda-esquerda borda-baixo">CNPJ: {!item.enderecoCNPJ}</td>
+                <td class="borda-baixo">I.E: {!item.enderecoInscricaoEstadual}</td>
+                <td class="borda-baixo"></td>
+                <td class="borda-baixo borda-esquerda"></td>
+                <td class="borda-baixo borda-esquerda borda-direita"></td>
+            </tr>
+        </table>
+    </div>
+   
+    <br/>
+   
+    <table class="tabela-padrao borda">
+        <td>Vendedor: {!item.nomeVendedor}</td>
+        <td>Fone: {!item.telefoneVendedor}</td>
+        <td>Ramal {!item.ramalVendedor}</td>
+        <td>e-mail: {!item.emailVendedor}</td>
+    </table>
+   
+    <br/>
+   
+    <table class="tabela-padrao borda">
+        <tr>
+            <td colspan="2">Nome da empresa: {!item.nomeCliente}</td>
+            <td>CNPJ/CPF: {!item.cnpjCliente}</td>
+            <td>Inscrição Estadual: {!item.inscricaoEstadualCliente}</td>
+        </tr>
+        <tr>
+            <td colspan="4">Endereço: {!item.ruaCliente}&nbsp;{!item.numeroCliente}</td>
+        </tr>
+        <tr>
+            <td>Cidade: {!item.cidadeCliente}</td>
+            <td>UF: {!item.estadoCliente}</td>
+            <td colspan="2">CEP: {!item.cepCliente}</td>
+        </tr>
+        <tr>
+            <td>Contato: {!item.nomeContato}</td>
+            <td>Fone: {!item.telefoneContato}</td>
+            <td>Ramal: {!item.ramalContato}</td>
+            <td>e-mail: {!item.emailContato}</td>
+        </tr>
+        <tr>
+            <td>Recebedor Mercad.: {!item.nomeRecebedor}</td>
+            <td>Cidade: {!item.cidadeCLiente}</td>
+            <td>UF: {!item.estadoCliente}</td>
+            <td>Fone: {!item.telefoneCliente}</td>
+        </tr>
+        <tr>
+            <td>Transportadora: {!item.nomeTransportadora}</td>
+        </tr>
+    </table>
+   
+    <br/>
+   
+    <table class="tabela-produtos" cellspacing="0">
+        <tr>
+            <th class="coluna-header estreito" style="border-left: 1px solid;">Itens</th>
+            <th class="coluna-header estreito">Cód.<br/>Interno</th>
+            <th class="coluna-header estreito">Qtde</th>
+            <th class="coluna-header estreito">Volume</th>
+            <th class="coluna-header estreito">UM</th>
+            <th class="coluna-header estreito">Descrição</th>
+            <th class="coluna-header estreito">% ICMS</th>
+            <th class="coluna-header estreito">R$ Unit</th>
+            <th class="coluna-header estreito">VLR Merc.</th>
+            <th class="coluna-header estreito">% IPI</th>
+            <th class="coluna-header estreito">R$ IPI</th>
+            <th class="coluna-header estreito">cClassTrib</th>
+            <th class="coluna-header estreito">% CBS</th>
+            <th class="coluna-header estreito">R$ CBS</th>
+            <th class="coluna-header estreito">ICMS ST</th>
+            <th class="coluna-header estreito">VALOR TOTAL</th>
+            <th class="coluna-header estreito">NCM</th>
+            <th class="coluna-header estreito" style="background-color: #ABD4D4;">OC</th>
+            <th class="coluna-header estreito" style="background-color: #ABD4D4;">Nº Ped Cli</th>
+            <th class="coluna-header estreito" style="background-color: #ABD4D4;">Pz. Entrega</th>
+        </tr>
+ 
+        <apex:repeat value="{!item.produtos}" var="p">
+            <tr>
+                <td class="coluna-tabela text-right">{!p.ordem}</td>
+                <td class="coluna-tabela text-right">{!p.codigoInterno}</td>
+                <td class="coluna-tabela text-right">{!p.quantidade}</td>
+                <td class="coluna-tabela text-right">{!p.volume}</td>
+                <td class="coluna-tabela text-left">{!p.um}</td>
+                <td class="coluna-tabela text-left" style="width: 150px;">{!p.nomeProduto}&nbsp;{!p.numeroMaterial}</td>
+                <td class="coluna-tabela text-right">{!p.percICMS}</td>
+                <td class="coluna-tabela text-right"><c:dinheiro valor="{!p.precoUnitario}"/></td>
+                <td class="coluna-tabela text-right"><c:dinheiro valor="{!p.vlrMerc}"/></td>
+                <td class="coluna-tabela text-right">{!p.percIPI}</td>
+                <td class="coluna-tabela text-right"><c:dinheiro valor="{!p.valorIPI}"/></td>
+                <td class="coluna-tabela">{!p.cClassTrib}</td>
+                <td class="coluna-tabela text-right">{!p.cbs}</td>
+                <td class="coluna-tabela text-right"><c:dinheiro valor="{!p.valorCbs}"/></td>
+                <td class="coluna-tabela text-right"><c:dinheiro valor="{!p.valorICMSST}"/></td>
+                <td class="coluna-tabela text-right" style="background-color: #E3E3E3;"><c:dinheiro valor="{!p.valorTotalItem}"/></td>
+                <td class="coluna-tabela text-left">{!p.ncm}</td>
+                <td class="coluna-tabela">{!item.oc}</td>
+                <td class="coluna-tabela">{!p.itemPedidoCliente}</td>
+                <td class="coluna-tabela">{!p.prazoEntrega}</td>
+            </tr>
+        </apex:repeat>
+        <tr>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td class="coluna-tabela-total text-center borda-esquerda"><b>Total</b></td>
+            <td class="coluna-tabela-total text-right"><c:dinheiro valor="{!item.totalVlrMerc}"/></td>
+            <td></td>
+            <td class="coluna-tabela-total text-right borda-esquerda"><c:dinheiro valor="{!item.totalRSIPI}"/></td>
+            <td></td>
+            <td class="coluna-tabela-total text-right borda-esquerda"><c:dinheiro valor="{!item.totalValorProd}"/></td>
+        </tr>
+    </table>
+ 
+    <br/>
+   
+    <table class="tabela-padrao">
+        <tr>
+            <td><apex:outputText value="{!item.descricao}" escape="false"/></td>
+        </tr>
+    </table>
+   
+       
+    <br/>
+   
+    <table class="tabela-padrao">
+        <apex:repeat value="{!item.descricoes}" var="d">
+            <tr>
+                <td>{!d.item}:&nbsp;{!d.descricao}</td>
+            </tr>
+        </apex:repeat>
+    </table>
+ 
+    <br/>
+   
+    <table class="tabela-padrao borda">
+        <tr>
+            <td>FRETE:&nbsp;<c:dinheiro simbolo="R$" valor="{!item.valorFrete}"/></td>
+            <td>Vlr ICMS:&nbsp; <c:dinheiro simbolo="R$" valor="{!item.totalICMS}"/></td>
+            <td>Valor Total:&nbsp;<c:dinheiro simbolo="R$" valor="{!item.totalValorProd}"/></td>
+        </tr>
+    </table>
+ 
+    <br/>
+   
+    <apex:panelGroup rendered="{!tipo == 'CC'}">
+       
+        <table class="tabela-logos" cellspacing="0">
+            <tr>
+                <td class="images-align"><img src="{!URLFOR($Resource.Proposta, 'logos/transcor.png')}"/></td>
+                <td class="images-align"><img src="{!URLFOR($Resource.Proposta, 'logos/trc.png')}"/></td>
+                <td class="images-align"><img src="{!URLFOR($Resource.Proposta, 'logos/did.png')}"/></td>
+                <td class="images-align"><img src="{!URLFOR($Resource.Proposta, 'logos/grupo_fallgatter.png')}"/></td>
+            </tr>            
+            <tr>
+                <td class="images-align">Correntes</td>
+                <td class="images-align">Correntes e Rolamentos</td>
+                <td class="images-align">Correntes</td>
+                <td class="images-align">Engrenagens e Correntes de Engenharia</td>            
+            </tr>
+        </table>
+    </apex:panelGroup>
+</apex:component>
+ 
