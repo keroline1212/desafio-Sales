@@ -1,19 +1,25 @@
 
 import { LightningElement, wire } from 'lwc';
-import { NavigationMixin } from 'lightning/navigation';
 import buscarAtendimentos from '@salesforce/apex/CaseController.buscarAtendimentos';
 
-export default class CentralAtendimentos extends NavigationMixin(LightningElement) {
+export default class CentralAtendimentos extends LightningElement {
 
     atendimentos = [];
     erro;
 
     termoPesquisa = '';
     statusSelecionado = '';
-    atendimentoSelecionado;
+    atendimentoSelecionado = null;
 
     colunas = [
-        { label: 'Número', fieldName: 'recordUrl', type: 'url', typeAttributes: { label: { fieldName: 'CaseNumber' } } },
+        {
+            label: 'Número',
+            fieldName: 'recordUrl',
+            type: 'url',
+            typeAttributes: {
+                label: { fieldName: 'CaseNumber' }
+            }
+        },
         { label: 'Assunto', fieldName: 'Subject' },
         { label: 'Status', fieldName: 'Status' },
         { label: 'Prioridade', fieldName: 'Priority' },
@@ -30,21 +36,18 @@ export default class CentralAtendimentos extends NavigationMixin(LightningElemen
     @wire(buscarAtendimentos)
     carregarAtendimentos({ data, error }) {
         if (data) {
-            this.atendimentos = data;
             this.erro = undefined;
+
             this.atendimentos = data.map((caso) => {
                 return {
                     ...caso,
-
-                    CaseNumber: caso.CaseNumber,
-
                     recordUrl: `/lightning/r/Case/${caso.Id}/view`
                 };
             });
+
         } else if (error) {
             this.atendimentos = [];
             this.erro = error;
-            console.error('Erro ao carregar atendimentos:', error);
         }
     }
 
@@ -76,6 +79,6 @@ export default class CentralAtendimentos extends NavigationMixin(LightningElemen
         const selecionados = event.detail.selectedRows;
 
         this.atendimentoSelecionado =
-            selecionados.length > 0 ? selecionados[0] : undefined;
+            selecionados.length > 0 ? selecionados[0] : null;
     }
 }
