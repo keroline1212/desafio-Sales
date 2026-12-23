@@ -32,7 +32,7 @@
             .rodape {
                 position: running(rodape);
                 text-align: center;
-                font-size: 9px;
+                font-size: 10px;
             }
 
             .pagina:before {
