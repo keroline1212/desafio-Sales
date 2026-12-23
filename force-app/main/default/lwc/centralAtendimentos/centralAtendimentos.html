@@ -1,27 +1,77 @@
-<template>
 
+<template>
     <lightning-card title="Central de Atendimentos">
 
-        <lightning-input
-            label="Pesquisar atendimento"
-            placeholder="Digite o assunto..."
-            value={termoPesquisa}
-            onchange={handlePesquisa}>
-        </lightning-input>
+        <div class="slds-p-around_medium">
 
-        <lightning-combobox
-            label="Filtrar por Status"
-            value={statusSelecionado}
-            options={opcoesStatus}
-            onchange={handleStatus}>
-        </lightning-combobox>
+            <lightning-input
+                label="Pesquisar atendimento"
+                placeholder="Digite o assunto..."
+                value={termoPesquisa}
+                onchange={handlePesquisa}>
+            </lightning-input>
 
-        <lightning-datatable
-            key-field="Id"
-            data={atendimentosFiltrados}
-            columns={colunas}>
-        </lightning-datatable>
+            <lightning-combobox
+                label="Filtrar por Status"
+                value={statusSelecionado}
+                options={opcoesStatus}
+                onchange={handleStatus}>
+            </lightning-combobox>
+
+            <div class="slds-m-top_medium">
+
+                <lightning-datatable
+                    key-field="Id"
+                    data={atendimentosFiltrados}
+                    columns={colunas}
+                    onrowselection={handleSelecao}
+                    max-row-selection="1">
+                </lightning-datatable>
+
+            </div>
+
+            <template if:true={atendimentoSelecionado}>
+
+                <div class="slds-m-top_large">
+
+                    <lightning-card title="Detalhes do Atendimento">
+
+                        <div class="slds-p-around_medium">
+
+                            <p>
+                                <strong>Número:</strong>
+                                {atendimentoSelecionado.CaseNumber}
+                            </p>
+
+                            <p>
+                                <strong>Assunto:</strong>
+                                {atendimentoSelecionado.Subject}
+                            </p>
+
+                            <p>
+                                <strong>Status:</strong>
+                                {atendimentoSelecionado.Status}
+                            </p>
+
+                            <p>
+                                <strong>Prioridade:</strong>
+                                {atendimentoSelecionado.Priority}
+                            </p>
+
+                            <p>
+                                <strong>Origem:</strong>
+                                {atendimentoSelecionado.Origin}
+                            </p>
+
+                        </div>
+
+                    </lightning-card>
+
+                </div>
+
+            </template>
+
+        </div>
 
     </lightning-card>
-
 </template>
