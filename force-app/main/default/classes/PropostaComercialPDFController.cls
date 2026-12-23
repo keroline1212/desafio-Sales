@@ -66,6 +66,7 @@ public with sharing class PropostaComercialPDFController {
         }
         destino.getParameters().put('id', oportunidadeId);
         destino.setRedirect(true);
+        System.debug('teste ');
         return destino;
     }
     
